@@ -322,7 +322,7 @@ export default function Dashboard() {
               {device ? `Last reading ${formatDistanceToNowStrict(new Date(device.timestamp))} ago` : 'Waiting for telemetry'}
             </p>
           </div>
-          <div className="flex max-w-full gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white/70 p-1 dark:border-white/[0.06] dark:bg-slate-900/60">
+          <div className="flex min-h-[42px] w-full max-w-full gap-1 sm:w-auto overflow-x-auto rounded-xl border border-slate-200 bg-white/70 p-1 dark:border-white/[0.06] dark:bg-slate-900/60">
             {deviceList.map((d) => (
               <button
                 key={d.deviceId}
