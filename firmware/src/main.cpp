@@ -68,14 +68,15 @@ const char* clientKey = \
 #define TANK_CAPACITY_ML 400     // Water tank capacity in milliliters
 
 // Network and MQTT configuration
-#define WIFI_SSID "YOUR_WIFI_SSID"
-#define WIFI_PASSWORD "YOUR_WIFI_PASSWORD"
-#define MQTT_SERVER "your-cluster.s1.eu.hivemq.cloud"
+// Credentials are kept out of source control: copy include/secrets.example.h
+// to include/secrets.h and fill in your WiFi / MQTT / OTA values.
+#include "secrets.h"
+#ifndef MQTT_PORT
 #define MQTT_PORT 8883
-#define MQTT_USER "YOUR_MQTT_USERNAME"
-#define MQTT_PASSWORD "YOUR_MQTT_PASSWORD"
+#endif
+#ifndef MQTT_TOPIC_BASE
 #define MQTT_TOPIC_BASE "irrigation/esp8266/"
-#define OTA_PASSWORD "ota_password"
+#endif
 
 // MQTT topics
 const String MQTT_TOPIC_TELEMETRY = MQTT_TOPIC_BASE + String("telemetry");
