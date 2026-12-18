@@ -8,8 +8,8 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # Get API key 
-API_KEY = "YOUR_GEMINI_API_KEY"
-print(f"API Key: {'Found (first 5 chars: ' + API_KEY[:5] + '...)' if API_KEY else 'Not found'}")
+API_KEY = os.getenv("GEMINI_API_KEY", "")
+print(f"API Key: {'Found' if API_KEY else 'Not found'}")
 
 async def test_gemini():
     try:
@@ -92,4 +92,4 @@ if __name__ == "__main__":
         print("✅ Gemini API test successful!")
     else:
         print("❌ Gemini API test failed.")
-        print("Suggestion: Make sure you've set the GEMINI_API_KEY environment variable or hardcoded it correctly.") 
+        print("Suggestion: Make sure you've set the GEMINI_API_KEY environment variable in your .env file.") 

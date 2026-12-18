@@ -1,0 +1,23 @@
+# Secrets
+.env
+.env.*
+!.env.example
+firmware/include/secrets.h
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Node
+node_modules/
+frontend/dist/
+frontend/.env
+
+# PlatformIO
+.pio/
+.vscode/
+
+# OS
+.DS_Store

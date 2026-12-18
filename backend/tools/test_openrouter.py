@@ -7,8 +7,8 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # Get API key from environment
-api_key = os.getenv("GEMINI_API_KEY", "")
-print(f"API Key: {'Found (first 5 chars: ' + api_key[:5] + '...)' if api_key else 'Not found'}")
+api_key = os.getenv("OPENROUTER_API_KEY", "")
+print(f"API Key: {'Found' if api_key else 'Not found'}")
 
 # Test function to call OpenRouter API
 async def test_openrouter():
@@ -62,5 +62,5 @@ if __name__ == "__main__":
         print("✅ API test successful!")
     else:
         print("❌ API test failed. Please check your API key and try again.")
-        print("Suggestion: Make sure you've set the GEMINI_API_KEY environment variable in your .env file.")
-        print("Format should be: GEMINI_API_KEY=your-openrouter-api-key") 
+        print("Suggestion: Make sure you've set the OPENROUTER_API_KEY environment variable in your .env file.")
+        print("Format should be: OPENROUTER_API_KEY=your-openrouter-api-key") 

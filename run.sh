@@ -1,56 +1,43 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# Smart Greenhouse helper script.
+#   ./run.sh install    install backend + frontend dependencies
+#   ./run.sh backend    start the FastAPI backend on :8000
+#   ./run.sh frontend   start the React dashboard on :3000
+#   ./run.sh demo       backend in demo mode + dashboard, no hardware or keys needed
+set -euo pipefail
+cd "$(dirname "$0")"
 
-# Load environment variables from .env file if it exists
-if [ -f .env ]; then
-    echo "Loading environment variables from .env file"
-    export $(grep -v '^#' .env | xargs)
-fi
+install_backend() {
+  python3 -m venv backend/.venv
+  backend/.venv/bin/pip install -r backend/requirements.txt
+}
 
-# Backend setup and run
-if [ "$1" == "backend" ]; then
-    echo "Setting up Smart Irrigation System backend..."
-    pip install -r requirements.txt
-    
-    echo "Starting backend server..."
-    python app.py
-    exit 0
-fi
+install_frontend() {
+  (cd frontend && npm install)
+}
 
-# Frontend setup and run
-if [ "$1" == "frontend" ]; then
-    echo "Setting up Smart Irrigation Dashboard frontend..."
-    cd frontend
-    
-    echo "Installing dependencies..."
-    npm install
-    
-    echo "Starting frontend development server..."
-    npm start
-    exit 0
-fi
-
-# Install dependencies only
-if [ "$1" == "install" ]; then
-    echo "Installing backend dependencies..."
-    pip install -r requirements.txt
-    
-    echo "Installing frontend dependencies..."
-    cd frontend
-    npm install
-    cd ..
-    
-    echo "All dependencies installed successfully!"
-    exit 0
-fi
-
-# Usage instructions
-if [ "$1" == "" ]; then
-    echo "Smart Irrigation System - Usage Instructions"
-    echo "-------------------------------------------"
-    echo "Backend:  ./run.sh backend   # Start the Python FastAPI backend"
-    echo "Frontend: ./run.sh frontend  # Start the React frontend dashboard"
-    echo "Install:  ./run.sh install   # Install all dependencies"
-    echo ""
-    echo "For best results, run backend and frontend in separate terminal windows."
+case "${1:-}" in
+  install)
+    install_backend
+    install_frontend
+    ;;
+  backend)
+    [ -d backend/.venv ] || install_backend
+    cd backend && exec .venv/bin/python app.py
+    ;;
+  frontend)
+    [ -d frontend/node_modules ] || install_frontend
+    cd frontend && exec npm start
+    ;;
+  demo)
+    [ -d backend/.venv ] || install_backend
+    [ -d frontend/node_modules ] || install_frontend
+    (cd backend && DEMO_MODE=1 .venv/bin/python app.py) &
+    trap 'kill $!' EXIT
+    cd frontend && npm start
+    ;;
+  *)
+    echo "Usage: ./run.sh {install|backend|frontend|demo}"
     exit 1
-fi 
+    ;;
+esac

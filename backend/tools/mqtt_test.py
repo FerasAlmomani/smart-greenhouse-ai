@@ -3,13 +3,16 @@ import paho.mqtt.client as mqtt
 import ssl
 import os
 import json
+from dotenv import load_dotenv
 
-# MQTT Configuration
-MQTT_BROKER = "your-cluster.s1.eu.hivemq.cloud"
-MQTT_PORT = 8883
-MQTT_USERNAME = "YOUR_MQTT_USERNAME"
-MQTT_PASSWORD = "YOUR_MQTT_PASSWORD"
-MQTT_TOPIC_BASE = "irrigation/esp8266/"
+load_dotenv()
+
+# MQTT configuration comes from the environment (.env)
+MQTT_BROKER = os.environ["MQTT_BROKER"]
+MQTT_PORT = int(os.getenv("MQTT_PORT", "8883"))
+MQTT_USERNAME = os.environ["MQTT_USERNAME"]
+MQTT_PASSWORD = os.environ["MQTT_PASSWORD"]
+MQTT_TOPIC_BASE = os.getenv("MQTT_TOPIC_BASE", "irrigation/esp8266/")
 
 # Callback when the client receives a CONNACK response from the server
 def on_connect(client, userdata, flags, rc):
@@ -39,14 +42,17 @@ def on_message(client, userdata, msg):
     print(f"Received message on topic {msg.topic}: {msg.payload.decode()}")
 
 # Create a new MQTT client instance
-client = mqtt.Client(client_id=f"smart-irrigation-test-{time.time()}")
+client_id = f"smart-irrigation-test-{int(time.time())}"
+if hasattr(mqtt, "CallbackAPIVersion"):  # paho-mqtt >= 2.0
+    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION1, client_id=client_id)
+else:
+    client = mqtt.Client(client_id=client_id)
 
 # Set username and password
 client.username_pw_set(MQTT_USERNAME, MQTT_PASSWORD)
 
 # Set up TLS for secure connection
 client.tls_set_context(ssl.create_default_context())
-client.tls_insecure_set(True)  # Don't verify the server hostname
 
 # Set up the callbacks
 client.on_connect = on_connect
