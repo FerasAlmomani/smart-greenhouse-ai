@@ -1,178 +1,169 @@
-# Smart Irrigation System
+# Smart Greenhouse AI
 
-An IoT-based intelligent irrigation system using ESP8266, sensors, and Google Gemini AI for smart pump control.
+**An IoT greenhouse that reads its soil, air and water tank, asks an AI model whether the plants need water, and runs the pump itself.**
+ESP8266 sensor node · MQTT over TLS · FastAPI · MongoDB · Google Gemini · React dashboard
 
-## System Architecture
+Graduation project, Faculty of Information Technology & Computer Science, Yarmouk University.
 
-```
-┌─────────────┐      MQTT/TLS      ┌─────────────┐      HTTP      ┌──────────────┐
-│  ESP8266    │◄───────────────────►│  FastAPI    │◄──────────────►│  Gemini 2    │
-│  NodeMCU    │    JSON Telemetry   │  Backend    │   LLM Prompt   │  Flash API   │
-└─────────────┘                     └─────────────┘                └──────────────┘
-      ▲
-      │
-      ▼
-┌─────────────┐
-│  Sensors &  │
-│  Actuators  │
-└─────────────┘
-```
+[**Live demo**](https://ferasalmomani.github.io/smart-greenhouse-ai/#/dashboard) ·
+[Demo video](https://github.com/FerasAlmomani/smart-greenhouse-ai/releases/download/v1.0/Smart-Greenhouse-Demo-Video.mp4) ·
+[Project report (.docx)](https://github.com/FerasAlmomani/smart-greenhouse-ai/releases/download/v1.0/Smart-Irrigation-System-Report.docx) ·
+[Presentation (.pptx)](https://github.com/FerasAlmomani/smart-greenhouse-ai/releases/download/v1.0/Smart-Irrigation-System-Presentation.pptx)
 
-## Hardware Components
+![Dashboard](docs/dashboard.png)
 
-- NodeMCU ESP8266 development board
-- Capacitive soil moisture sensor
-- DHT11 temperature and humidity sensor
-- HC-SR04 ultrasonic distance sensor (for water level)
-- 5V relay module
-- 12V water pump
-- I²C LCD 1602 display with backlight
-- Power supply (5V for ESP8266, 12V for pump)
+> The live demo runs entirely in your browser with simulated sensor data, so the numbers you see there are not from real hardware.
 
-## Pin Connections
+---
 
-| Component              | ESP8266 Pin | Description                       |
-|------------------------|-------------|-----------------------------------|
-| Soil Moisture Sensor   | A0          | Analog input for moisture level   |
-| DHT11 Sensor           | D4          | Digital I/O for temp/humidity     |
-| HC-SR04 Trigger        | D1          | Ultrasonic trigger signal         |
-| HC-SR04 Echo           | D2          | Ultrasonic echo signal            |
-| Relay Control          | D5          | Pump control signal               |
-| LCD SCL                | D1 (GPIO5)  | I²C clock line                    |
-| LCD SDA                | D2 (GPIO4)  | I²C data line                     |
+## Features
 
-## Firmware Features
+- **Live sensor cards**: soil moisture, temperature, air humidity and water-tank level (ml of a 400 ml tank), each with a status label and its change over the last hour.
+- **History charts**: one chart per metric over 1 h, 6 h or 24 h, with the periods when the pump was running shaded on the moisture chart.
+- **AI irrigation decisions**: every reading is checked against agronomic rules by Google Gemini, which answers "pump on/off" with a short explanation. Without an API key the same rules run locally.
+- **Pump control**: turn the pump on or off from the dashboard. A manual command overrides automation for a configurable period, then automation takes over again.
+- **Connection status**: the dashboard shows whether it is live on MQTT, connecting, in demo mode or cut off from the backend.
+- **Dark and light themes**, and a layout that works on a phone.
+- **Demo mode**: the whole stack runs with no hardware and no API keys (see below).
+- **Firmware**: MQTT over TLS, an I²C LCD status screen, OTA updates and a fallback HTTP API on the ESP8266.
 
-- Memory efficient C++ code for ESP8266
-- MQTT over TLS for secure communication
-- Fallback HTTP REST API
-- OTA firmware updates
-- Compact JSON payloads for data transmission
-- Sensor reading at appropriate intervals
-- I²C LCD display for real-time status
+## Architecture
 
-## MQTT Topics
+```mermaid
+flowchart LR
+    subgraph Node["ESP8266 NodeMCU"]
+        S1[Capacitive soil probe] --> MCU
+        S2[DHT11 temp / humidity] --> MCU
+        S3[HC-SR04 tank level] --> MCU
+        MCU[Firmware] --> R[Relay → 12 V pump]
+        MCU --> LCD[I²C LCD 1602]
+    end
 
-The system uses these MQTT topics for communication:
+    MCU -- "telemetry (JSON)" --> B[(MQTT broker<br/>HiveMQ Cloud, TLS)]
+    B -- "pump command" --> MCU
 
-| Topic                        | Direction      | Description                        | Example Payload                                 |
-|------------------------------|----------------|------------------------------------|------------------------------------------------|
-| `irrigation/esp8266/telemetry` | ESP → Backend  | Sensor data from ESP               | `{"deviceId":"esp8266_abc123","moisture":45.2,"temperature":23.1,"humidity":65.3,"waterLevel":78.9,"pumpState":false}` |
-| `irrigation/esp8266/command`   | Backend → ESP  | Commands to control the pump       | `{"pump":true,"manual":false}`                  |
-| `irrigation/esp8266/status`    | ESP → Backend  | Device status and command response | `{"status":"online","deviceId":"esp8266_abc123"}` |
-
-## Installation
-
-### ESP8266 Firmware
-
-1. Clone this repository
-2. Open the project in PlatformIO or Arduino IDE
-3. Update the `platformio.ini` with your WiFi and MQTT credentials
-4. Update `include/certificates.h` with your MQTT broker's TLS certificates
-5. Connect your ESP8266 and upload the firmware
-
-### FastAPI Backend
-
-1. Install Python 3.8+ and pip
-2. Install dependencies:
-   ```
-   pip install -r requirements.txt
-   ```
-3. Set environment variables:
-   ```
-   export MQTT_BROKER="your-mqtt-broker.com"
-   export MQTT_PORT=8883
-   export MQTT_USERNAME="mqtt_user"
-   export MQTT_PASSWORD="YOUR_MQTT_PASSWORD"
-   export MQTT_TOPIC_BASE="irrigation/esp8266/"
-   export GEMINI_API_KEY="your-gemini-api-key"
-   ```
-4. Run the FastAPI application:
-   ```
-   uvicorn app:app --host 0.0.0.0 --port 8000
-   ```
-
-### React Frontend Dashboard
-
-1. Navigate to the frontend directory
-2. Install dependencies:
-   ```
-   npm install
-   ```
-3. Start the development server:
-   ```
-   npm start
-   ```
-4. Access the dashboard at http://localhost:3000
-
-### Using the run.sh helper script:
-
-To simplify setup and running the system, use the included run.sh script:
-
-```
-# To install all dependencies
-./run.sh install
-
-# To run the backend
-./run.sh backend
-
-# To run the frontend (in a separate terminal)
-./run.sh frontend
+    B <--> API[FastAPI backend]
+    API --> DB[(MongoDB<br/>or in-memory)]
+    API -- "sensor snapshot" --> AI[Google Gemini]
+    AI -- "{pump, reasoning}" --> API
+    API <-- "REST" --> UI[React dashboard]
 ```
 
-## Backend API Endpoints
+### MQTT topics
 
-| Endpoint                      | Method | Description                              |
-|-------------------------------|--------|------------------------------------------|
-| `/`                           | GET    | Root endpoint with API info              |
-| `/devices`                    | GET    | List all connected devices               |
-| `/devices/{device_id}`        | GET    | Get specific device data                 |
-| `/devices/{device_id}/pump`   | POST   | Send pump command to device              |
-| `/devices/{device_id}/ai-decision` | GET    | Get AI-based pump decision for device    |
-| `/devices/{device_id}/analyze`   | POST   | Force new AI analysis for device          |
+| Topic | Direction | Example payload |
+|---|---|---|
+| `irrigation/esp8266/telemetry` | node → backend | `{"deviceId":"esp8266_abc123","moisture":45.2,"temperature":23.1,"humidity":65.3,"waterLevel":78.9,"pumpState":false}` |
+| `irrigation/esp8266/command` | backend → node | `{"pump":true,"manual":false}` |
+| `irrigation/esp8266/status` | node → backend | `{"status":"online","deviceId":"esp8266_abc123"}` |
 
-## Frontend Features
+### REST API
 
-The React dashboard provides the following features:
+| Endpoint | Method | Description |
+|---|---|---|
+| `/api/status` | GET | Mode (live/demo), MQTT connection, AI provider, storage |
+| `/devices` | GET | Latest reading of every device |
+| `/devices/{id}` | GET | Latest reading of one device |
+| `/devices/{id}/pump` | POST | `{"pump": true, "manual": true}` switches the pump |
+| `/devices/{id}/ai-decision` | GET | Latest AI decision and its reasoning |
+| `/devices/{id}/analyze` | POST | Run a fresh AI analysis now |
+| `/telemetry/{id}` | GET | Last 100 readings, newest first |
+| `/api/readings/history?device_id=&days=` | GET | Readings since *n* days ago, oldest first |
 
-- Real-time device status monitoring 
-- Sensor data visualization (soil moisture, temperature, humidity, water level)
-- Manual pump control via the web interface
-- AI-based irrigation decision display and explanation
-- Historical data viewing
-- Dark mode support
-- Mobile-friendly responsive design
+## Hardware
 
-For more details, see the [Frontend README](./frontend/README.md).
+| Component | Purpose | NodeMCU pin |
+|---|---|---|
+| NodeMCU ESP8266 (v1.0) | Microcontroller + WiFi | |
+| Capacitive soil-moisture sensor | Soil moisture | A0 |
+| DHT11 | Temperature & humidity | D4 |
+| HC-SR04 ultrasonic sensor | Water-tank level | TRIG D6 · ECHO D7 (via 2.2 kΩ / 1 kΩ divider) |
+| 5 V relay module | Switches the pump | D5 |
+| 12 V water pump | Irrigation | through the relay |
+| I²C LCD 1602 (0x27) | On-device status | SDA D2 · SCL D1 |
+| 5 V + 12 V supplies | Power | common ground |
 
-## Gemini AI Integration
+Full wiring notes are in [`firmware/wiring_diagram.txt`](firmware/wiring_diagram.txt). Firmware libraries are listed in [`firmware/platformio.ini`](firmware/platformio.ini).
 
-The backend uses Google's Gemini 2 Flash model to analyze sensor data and make intelligent decisions about when to activate the irrigation pump. The AI considers:
+## Repository layout
 
-- Soil moisture level
-- Temperature and humidity
-- Water tank level
-- Historical patterns
-- Safety constraints
+```
+backend/     FastAPI service (app.py), requirements, MQTT / Gemini test tools
+firmware/    PlatformIO project for the ESP8266 (src/main.cpp, include/, wiring)
+frontend/    React + Vite + Tailwind dashboard and project landing page
+docs/        Screenshots
+.env.example Every setting the backend reads, with placeholder values
+run.sh       Helper: install | backend | frontend | demo
+```
 
-## AI Model Update (Latest)
+## Getting started
 
-The system now uses Google's Gemini API directly instead of OpenRouter. This change provides several benefits:
-- Direct access to Google's Gemini models without a third-party intermediary
-- Lower latency and higher reliability
-- Simplified authentication with Google API key
+### Quick start: demo mode (no hardware, no keys)
 
-To run the system:
+```bash
+git clone https://github.com/FerasAlmomani/smart-greenhouse-ai.git
+cd smart-greenhouse-ai
+./run.sh demo          # backend in DEMO_MODE on :8000 + dashboard on :3000
+```
 
-1. Make sure you have the Google Gemini API key set in your environment or .env file:
+Open http://localhost:3000/#/dashboard.
+
+Demo mode turns on when `DEMO_MODE=1` is set **or** when the MQTT credentials are missing. The backend then simulates two greenhouse nodes (`greenhouse-north`, `greenhouse-south`), with soil drying faster in the heat, daily temperature and humidity cycles, the tank draining while the pump runs, and six hours of history to start from. When `GEMINI_API_KEY` is not set, decisions come from a built-in rule engine that applies the same rules as the Gemini prompt, so pump automation still works.
+
+### Running it for real
+
+1. **Configure the backend**
+   ```bash
+   cp .env.example backend/.env    # then fill in the values
    ```
-   GEMINI_API_KEY=your-gemini-api-key
-   ```
-2. Start the application with `python app.py`
-3. Connect your ESP8266 device to the same network
+   | Variable | Required | Description |
+   |---|---|---|
+   | `MQTT_BROKER`, `MQTT_PORT`, `MQTT_USERNAME`, `MQTT_PASSWORD` | for live mode | Broker connection (TLS) |
+   | `MQTT_TOPIC_BASE` | no | Defaults to `irrigation/esp8266/` |
+   | `GEMINI_API_KEY`, `GEMINI_MODEL` | no | Enables Gemini decisions (default model `gemini-2.0-flash-001`) |
+   | `MONGO_URI`, `MONGO_DB` | no | Stores telemetry in MongoDB; in-memory if empty |
+   | `DEMO_MODE` | no | `1` forces simulated sensors |
+   | `AI_MIN_INTERVAL`, `MANUAL_OVERRIDE_SECONDS` | no | How often the AI runs, how long manual commands hold |
+   | `HOST`, `PORT`, `CORS_ORIGINS` | no | Server settings |
 
-You can test the Gemini API connection separately using `python test_gemini.py`
+2. **Run the backend and dashboard**
+   ```bash
+   ./run.sh backend       # http://localhost:8000  (API docs at /docs)
+   ./run.sh frontend      # http://localhost:3000
+   ```
+   To point the dashboard at another backend, create `frontend/.env` with `VITE_API_URL=https://your-backend`.
+
+3. **Flash the ESP8266**
+   ```bash
+   cd firmware
+   cp include/secrets.example.h include/secrets.h   # WiFi, MQTT and OTA credentials (git-ignored)
+   pio run -t upload && pio device monitor
+   ```
+   Calibrate `MOISTURE_DRY` / `MOISTURE_WET` and the tank distances in `src/main.cpp` for your own sensors.
+
+4. **Check connectivity (optional)**: `backend/tools/mqtt_test.py` and `backend/tools/test_gemini.py` read the same `.env`.
+
+### Static demo build
+
+`VITE_DEMO=1` builds a dashboard that simulates its data in the browser and needs no backend. The GitHub Pages site is built this way by [`.github/workflows/pages.yml`](.github/workflows/pages.yml):
+
+```bash
+cd frontend && VITE_DEMO=1 BASE_PATH=/smart-greenhouse-ai/ npm run build
+```
+
+## Screenshots
+
+| Dashboard (light) | Mobile | Project page |
+|---|---|---|
+| ![Light theme](docs/dashboard-light.png) | ![Mobile](docs/dashboard-mobile.png) | ![Landing page](docs/landing.png) |
+
+## Team & credits
+
+Supervised by **Dr. Ra'ed M. Al-Khatib**.
+Team: **Rama Almomani, Feras Almomani, Tasneem Alomari, Raghad Allaham**, Faculty of IT & CS, Yarmouk University.
+
+Originally published at [ramaalmomanii/Smart-Greenhouse-AI](https://github.com/ramaalmomanii/Smart-Greenhouse-AI). This repository keeps the original commit history, with credentials removed, and adds the reorganised layout, demo mode and the redesigned dashboard.
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details. 
+MIT, as declared by the original project. See [LICENSE](LICENSE).
