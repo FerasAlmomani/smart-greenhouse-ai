@@ -1,259 +1,181 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-import './LandingPage.css';
+import {
+  ArrowRightIcon,
+  BeakerIcon,
+  ChartBarIcon,
+  CpuChipIcon,
+  DevicePhoneMobileIcon,
+  ShieldCheckIcon,
+  SparklesIcon,
+} from '@heroicons/react/24/outline';
 
-// Define image paths with fallback placeholders
-const IMAGES = {
-  supervisor: {
-    src: '/Photos/Dr Ra\'ad Alkhateeb.jpeg',
-    fallback: "https://placehold.co/200x200/3498db/ffffff?text=Dr.+Raad"
-  },
-  teamLeader: {
-    src: '/Photos/Feras Almomani.jpeg',
-    fallback: "https://placehold.co/300x300/2ecc71/ffffff?text=F"
-  },
-  teamMember1: {
-    src: '/Photos/Rama Almomani.jpeg',
-    fallback: "https://placehold.co/300x300/2ecc71/ffffff?text=R"
-  },
-  teamMember2: {
-    src: '/Photos/Tasneem Alomari.jpeg',
-    fallback: "https://placehold.co/300x300/2ecc71/ffffff?text=T"
-  },
-  teamMember3: {
-    src: '/Photos/Raghad Allahham.jpeg',
-    fallback: "https://placehold.co/300x300/2ecc71/ffffff?text=R"
-  }
-};
+const photo = (name) => `${import.meta.env.BASE_URL}Photos/${encodeURIComponent(name)}.jpeg`;
 
-const FullLandingPage = () => {
-  const [isDashboardOnline, setIsDashboardOnline] = useState(true);
-  
-  // Create refs for each section
-  const aboutRef = useRef(null);
-  const featuresRef = useRef(null);
-  const supervisorRef = useRef(null);
-  const teamRef = useRef(null);
+const TEAM = [
+  { name: 'Feras Almomani', role: 'Team leader', focus: 'Full-stack development & UI/UX', img: 'Feras Almomani' },
+  { name: 'Rama Almomani', role: 'Team member', focus: 'Hardware, IoT integration & database', img: 'Rama Almomani' },
+  { name: 'Tasneem Alomari', role: 'Team member', focus: 'Frontend development & UI/UX', img: 'Tasneem Alomari' },
+  { name: 'Raghad Allaham', role: 'Team member', focus: 'Hardware design & sensor integration', img: 'Raghad Allahham' },
+];
 
-  // Function to scroll to a section
-  const scrollToSection = (ref) => {
-    if (ref && ref.current) {
-      ref.current.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+const FEATURES = [
+  { icon: BeakerIcon, title: 'Live sensing', text: 'Soil moisture, temperature, humidity and tank level stream from an ESP8266 node every 10 seconds.' },
+  { icon: SparklesIcon, title: 'AI-assisted irrigation', text: 'Google Gemini reviews each reading against agronomic rules and decides whether the pump should run.' },
+  { icon: ShieldCheckIcon, title: 'Secure MQTT', text: 'Telemetry and pump commands travel over MQTT with TLS through HiveMQ Cloud.' },
+  { icon: ChartBarIcon, title: 'History & trends', text: 'Readings are stored in MongoDB and charted per device so you can see every irrigation cycle.' },
+  { icon: CpuChipIcon, title: 'Manual override', text: 'Take control of the pump from the dashboard at any time; automation resumes on its own.' },
+  { icon: DevicePhoneMobileIcon, title: 'Anywhere access', text: 'A responsive React dashboard with dark and light themes works on desktop and phone.' },
+];
 
-  // Handle image errors
-  const handleImageError = (e, fallbackSrc) => {
-    e.target.onerror = null;
-    e.target.src = fallbackSrc;
-  };
+const STACK = ['ESP8266 NodeMCU', 'DHT11', 'HC-SR04', 'Capacitive soil probe', 'MQTT / TLS', 'FastAPI', 'MongoDB', 'Gemini', 'React', 'Tailwind CSS'];
 
-  useEffect(() => {
-    // Add animation class for fade-in effect
-    document.body.classList.add('loaded');
-    
-    // Assume dashboard is online for demo purposes
-    setIsDashboardOnline(true);
-  }, []);
-  
+const Img = ({ name, alt, className }) => (
+  <img
+    src={photo(name)}
+    alt={alt}
+    loading="lazy"
+    className={className}
+    onError={(e) => {
+      e.currentTarget.onerror = null;
+      e.currentTarget.src = `https://placehold.co/300x300/0f766e/ffffff?text=${encodeURIComponent(alt[0])}`;
+    }}
+  />
+);
+
+export default function FullLandingPage() {
   return (
-    <div className="landing-page">
-      {/* Header */}
-      <header className="header-section">
-        <div className="container">
-          <div className="header-content">
-            <h1>Smart Irrigation System</h1>
-            <p className="tagline">IoT-Based Intelligent Water Management - Graduation Project 2025</p>
-            
-            <nav className="main-nav">
-              <ul>
-                <li><button onClick={() => scrollToSection(aboutRef)} className="nav-link">About</button></li>
-                <li><button onClick={() => scrollToSection(featuresRef)} className="nav-link">Features</button></li>
-                <li><button onClick={() => scrollToSection(supervisorRef)} className="nav-link">Supervisor</button></li>
-                <li><button onClick={() => scrollToSection(teamRef)} className="nav-link">Team</button></li>
-                <li>
-                  <Link to="/dashboard" className="nav-dashboard">
-                    Dashboard
-                  </Link>
-                </li>
-              </ul>
-            </nav>
-            
-            <div className="header-cta">
-              <Link to="/dashboard" className="cta-button">
-                <span className="cta-icon">⚙️</span>
-                <span>Enter Dashboard</span>
-                <span className="cta-status online">
-                  Online
-                </span>
-              </Link>
+    <div className="min-h-screen overflow-hidden bg-[#070b14] text-slate-100">
+      <div className="pointer-events-none absolute inset-0">
+        <div className="absolute -top-32 left-1/2 h-[36rem] w-[36rem] -translate-x-1/2 rounded-full bg-emerald-500/20 blur-3xl" />
+        <div className="absolute right-0 top-[40rem] h-96 w-96 rounded-full bg-sky-500/10 blur-3xl" />
+        <div
+          className="absolute inset-0 opacity-[0.04]"
+          style={{ backgroundImage: 'linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px)', backgroundSize: '48px 48px' }}
+        />
+      </div>
+
+      <nav className="relative mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+        <div className="flex items-center gap-2.5 font-semibold">
+          <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-emerald-400 to-teal-600">
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+            </svg>
+          </span>
+          Smart Greenhouse
+        </div>
+        <div className="hidden items-center gap-8 text-sm text-slate-400 md:flex">
+          <a href="#features" className="hover:text-white">Features</a>
+          <a href="#how" className="hover:text-white">How it works</a>
+          <a href="#team" className="hover:text-white">Team</a>
+        </div>
+        <Link to="/dashboard" className="rounded-lg bg-white/10 px-4 py-2 text-sm font-medium ring-1 ring-white/10 hover:bg-white/15">
+          Dashboard
+        </Link>
+      </nav>
+
+      <header className="relative mx-auto max-w-6xl px-6 pb-20 pt-16 text-center sm:pt-24">
+        <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1 text-xs font-medium text-emerald-300">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" /> Graduation project · Yarmouk University
+        </span>
+        <h1 className="mx-auto mt-6 max-w-3xl text-4xl font-semibold tracking-tight sm:text-6xl">
+          Irrigation that{' '}
+          <span className="bg-gradient-to-r from-emerald-300 via-teal-300 to-sky-400 bg-clip-text text-transparent">thinks before it waters</span>
+        </h1>
+        <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-slate-400">
+          An IoT greenhouse that reads its soil, air and water tank, asks an AI model whether plants need water, and drives the pump
+          on its own, all visible from one live dashboard.
+        </p>
+        <div className="mt-10 flex flex-wrap justify-center gap-3">
+          <Link
+            to="/dashboard"
+            className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-6 py-3 font-semibold text-white shadow-xl shadow-emerald-500/25 hover:opacity-95"
+          >
+            Open live dashboard <ArrowRightIcon className="h-4 w-4 transition group-hover:translate-x-0.5" />
+          </Link>
+          <a href="#how" className="rounded-xl px-6 py-3 font-semibold text-slate-300 ring-1 ring-white/10 hover:bg-white/5">
+            How it works
+          </a>
+        </div>
+        <div className="mx-auto mt-16 grid max-w-3xl grid-cols-2 gap-4 sm:grid-cols-4">
+          {[
+            ['4', 'sensors per node'],
+            ['10 s', 'telemetry interval'],
+            ['TLS', 'encrypted MQTT'],
+            ['24/7', 'autonomous control'],
+          ].map(([v, l]) => (
+            <div key={l} className="rounded-2xl border border-white/[0.06] bg-white/[0.03] p-4">
+              <div className="text-2xl font-semibold">{v}</div>
+              <div className="mt-1 text-xs text-slate-400">{l}</div>
             </div>
-          </div>
+          ))}
         </div>
       </header>
-      
-      {/* About Section */}
-      <section id="about" className="about-section" ref={aboutRef}>
-        <div className="container">
-          <h2 className="section-title">About the Project</h2>
-          <div className="about-content">
-            <p>The Smart Irrigation System is an innovative IoT solution designed to optimize water usage in agricultural and gardening applications. Our system uses real-time sensor data and AI-powered decision making to provide precise irrigation control based on actual soil conditions and environmental factors.</p>
-            <p>By monitoring soil moisture, temperature, humidity, and water tank levels, the system automatically controls water pumps to maintain optimal growing conditions while conserving water resources. The project demonstrates how IoT technology can contribute to sustainable agriculture and efficient resource management.</p>
+
+      <section id="features" className="relative mx-auto max-w-6xl px-6 py-20">
+        <h2 className="text-center text-3xl font-semibold tracking-tight">What the system does</h2>
+        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {FEATURES.map(({ icon: Icon, title, text }) => (
+            <div key={title} className="rounded-2xl border border-white/[0.06] bg-white/[0.03] p-6 transition hover:border-emerald-400/30 hover:bg-white/[0.05]">
+              <Icon className="h-6 w-6 text-emerald-400" />
+              <h3 className="mt-4 font-semibold">{title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-400">{text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="how" className="relative mx-auto max-w-6xl px-6 py-20">
+        <h2 className="text-center text-3xl font-semibold tracking-tight">How it works</h2>
+        <ol className="mt-12 grid gap-4 md:grid-cols-4">
+          {[
+            ['Sense', 'The ESP8266 reads the soil probe, DHT11 and ultrasonic tank sensor and shows them on an LCD.'],
+            ['Publish', 'Readings are published as JSON to an MQTT topic over TLS.'],
+            ['Decide', 'The FastAPI backend stores the data and asks Gemini whether to irrigate.'],
+            ['Act', 'A pump command goes back over MQTT and the relay switches the 12 V pump.'],
+          ].map(([t, d], i) => (
+            <li key={t} className="relative rounded-2xl border border-white/[0.06] bg-white/[0.03] p-6">
+              <span className="text-sm font-semibold text-emerald-400">0{i + 1}</span>
+              <h3 className="mt-2 font-semibold">{t}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-400">{d}</p>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-10 flex flex-wrap justify-center gap-2">
+          {STACK.map((s) => (
+            <span key={s} className="rounded-full border border-white/10 px-3 py-1 text-xs text-slate-300">
+              {s}
+            </span>
+          ))}
+        </div>
+      </section>
+
+      <section id="team" className="relative mx-auto max-w-6xl px-6 py-20">
+        <h2 className="text-center text-3xl font-semibold tracking-tight">The team</h2>
+        <div className="mx-auto mt-12 flex max-w-xl flex-col items-center gap-5 rounded-2xl border border-white/[0.06] bg-white/[0.03] p-6 text-center sm:flex-row sm:text-left">
+          <Img name="Dr Ra'ad Alkhateeb" alt="Dr. Ra'ed M. Al-Khatib" className="h-24 w-24 rounded-2xl object-cover ring-2 ring-emerald-400/30" />
+          <div>
+            <div className="text-xs font-medium uppercase tracking-wide text-emerald-400">Supervisor</div>
+            <div className="mt-1 text-lg font-semibold">Dr. Ra'ed M. Al-Khatib</div>
+            <p className="mt-1 text-sm text-slate-400">Faculty of Information Technology & Computer Science, Yarmouk University</p>
           </div>
         </div>
-      </section>
-      
-      {/* Features Section */}
-      <section id="features" className="features-section" ref={featuresRef}>
-        <div className="container">
-          <h2 className="section-title">Key Features</h2>
-          <div className="features-grid">
-            <div className="feature-card">
-              <div className="feature-icon">🌡️</div>
-              <h3>Real-time Monitoring</h3>
-              <p>Track soil moisture, temperature, humidity, and water levels through a responsive web dashboard.</p>
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {TEAM.map((m) => (
+            <div key={m.name} className="group rounded-2xl border border-white/[0.06] bg-white/[0.03] p-5 text-center">
+              <Img name={m.img} alt={m.name} className="mx-auto h-28 w-28 rounded-full object-cover ring-2 ring-white/10 transition group-hover:ring-emerald-400/40" />
+              <div className="mt-4 font-semibold">{m.name}</div>
+              <div className="text-xs font-medium text-emerald-400">{m.role}</div>
+              <p className="mt-2 text-sm text-slate-400">{m.focus}</p>
             </div>
-            <div className="feature-card">
-              <div className="feature-icon">🧠</div>
-              <h3>AI-Powered Decisions</h3>
-              <p>Gemini AI integration analyzes sensor data to make intelligent irrigation decisions based on environmental conditions.</p>
-            </div>
-            <div className="feature-card">
-              <div className="feature-icon">⚙️</div>
-              <h3>Automated Control</h3>
-              <p>Automatic pump activation based on soil conditions with manual override capabilities when needed.</p>
-            </div>
-            <div className="feature-card">
-              <div className="feature-icon">📱</div>
-              <h3>Remote Access</h3>
-              <p>Monitor and control your irrigation system from anywhere through a secure web interface.</p>
-            </div>
-          </div>
+          ))}
         </div>
       </section>
-      
-      {/* Supervisor Section */}
-      <section id="supervisor" className="supervisor-section" ref={supervisorRef}>
-        <div className="container">
-          <h2 className="section-title">Supervising Professor</h2>
-          <div className="supervisor-card">
-            <div className="supervisor-img-wrapper">
-              <img 
-                src={IMAGES.supervisor.src}
-                alt="Dr. Raad Al-Khatib" 
-                className="supervisor-img"
-                onError={(e) => handleImageError(e, IMAGES.supervisor.fallback)}
-              />
-            </div>
-            <h3 className="supervisor-name">Dr.  Ra'ed M Al-Khatib</h3>
-            <p className="supervisor-title">Associate Professor, Faculty of Engineering</p>
-            <p className="supervisor-bio">Dr. Al-Khatib specializes in embedded systems and IoT applications. With extensive experience in guiding innovative engineering projects, he provides valuable insights and direction to help students bridge theoretical knowledge with practical implementation.</p>
-          </div>
-        </div>
-      </section>
-      
-      {/* Team Section */}
-      <section id="team" className="team-section" ref={teamRef}>
-        <div className="container">
-          <h2 className="section-title">Meet the Team</h2>
-          <div className="team-grid">
-            {/* Team Leader - Feras */}
-            <div className="team-card">
-              <div className="team-img-container">
-                <img 
-                  src={IMAGES.teamLeader.src}
-                  alt="Feras Al-Momani" 
-                  className="team-img"
-                  onError={(e) => handleImageError(e, IMAGES.teamLeader.fallback)}
-                />
-              </div>
-              <div className="team-info">
-                <div>
-                  <h3 className="team-name">Feras Al-Momani</h3>
-                  <span className="team-role team-leader">Team Leader</span>
-                </div>
-                <p className="team-description">Full Stack Development & UI/UX Design</p>
-              </div>
-            </div>
-            
-            {/* Team Member 1 - Rama */}
-            <div className="team-card">
-              <div className="team-img-container">
-                <img 
-                  src={IMAGES.teamMember1.src}
-                  alt="Rama Al-Momani" 
-                  className="team-img"
-                  onError={(e) => handleImageError(e, IMAGES.teamMember1.fallback)}
-                />
-              </div>
-              <div className="team-info">
-                <div>
-                  <h3 className="team-name">Rama Al-Momani</h3>
-                  <span className="team-role">Team Member</span>
-                </div>
-                <p className="team-description"> Hardware Design & IoT Integration & Database Devolopment </p>
-              </div>
-            </div>
-            
-            {/* Team Member 2 - Tasneem */}
-            <div className="team-card">
-              <div className="team-img-container">
-                <img 
-                  src={IMAGES.teamMember2.src}
-                  alt="Tasneem Al-Omari" 
-                  className="team-img"
-                  onError={(e) => handleImageError(e, IMAGES.teamMember2.fallback)}
-                />
-              </div>
-              <div className="team-info">
-                <div>
-                  <h3 className="team-name">Tasneem Al-Omari</h3>
-                  <span className="team-role">Team Member</span>
-                </div>
-                <p className="team-description"> 2nd Frontend Development & UI/UX Design</p>
-              </div>
-            </div>
-            
-            {/* Team Member 3 - Raghad */}
-            <div className="team-card">
-              <div className="team-img-container">
-                <img 
-                  src={IMAGES.teamMember3.src}
-                  alt="Raghad Al-Lahham" 
-                  className="team-img"
-                  onError={(e) => handleImageError(e, IMAGES.teamMember3.fallback)}
-                />
-              </div>
-              <div className="team-info">
-                <div>
-                  <h3 className="team-name">Raghad Al-Lahham</h3>
-                  <span className="team-role">Team Member</span>
-                </div>
-                <p className="team-description"> Hardware Design & Sensor Integration </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-      
-      {/* Dashboard Button */}
-      <section className="dashboard-section">
-        <div className="container">
-          <Link to="/dashboard" className="dashboard-btn">
-            Go to Project Dashboard
-          </Link>
-        </div>
-      </section>
-      
-      {/* Footer */}
-      <footer>
-        <div className="container">
-          <p>&copy; 2025 Smart Irrigation System. All rights reserved.</p>
-          <p className="footer-tech">Built with ESP8266, FastAPI, React, and Gemini AI</p>
-        </div>
+
+      <footer className="relative border-t border-white/[0.06] py-8 text-center text-sm text-slate-500">
+        Smart Greenhouse · Faculty of IT & CS, Yarmouk University · Built with ESP8266, FastAPI, React and Gemini
       </footer>
     </div>
   );
-};
-
-export default FullLandingPage; 
+}

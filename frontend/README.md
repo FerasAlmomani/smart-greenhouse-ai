@@ -1,71 +1,17 @@
-# Smart Irrigation System Frontend
+# Smart Greenhouse dashboard
 
-This project contains the frontend for the Smart Irrigation System, a graduation project that demonstrates IoT-based intelligent water management.
+React 18 + Vite + Tailwind CSS + Chart.js.
 
-## Project Structure
+| Route | Page |
+|---|---|
+| `#/` | Project landing page |
+| `#/dashboard` | Live monitoring and pump control |
 
-The frontend is organized into two main sections:
-
-1. **Landing Page**: A modern, responsive landing page that introduces the project, its features, the supervising professor, and the team members.
-
-2. **Dashboard**: A real-time monitoring and control interface for the Smart Irrigation System, displaying sensor data, water levels, and providing pump control functionality.
-
-## Integration
-
-The project uses React Router to seamlessly integrate both the landing page and dashboard:
-
-- `/` - Landing page
-- `/dashboard` - Interactive dashboard
-
-## Features
-
-### Landing Page
-- Modern, responsive design with animations
-- Project overview and features
-- Team member profiles
-- Dashboard status detection (online/offline)
-- Navigation to the dashboard
-
-### Dashboard
-- Real-time sensor data monitoring
-- Water level display in milliliters (ml)
-- Pump control
-- AI-powered irrigation decision support
-- Historical data display
-
-## Setup
-
-1. Install dependencies:
-```
+```bash
 npm install
+npm start                       # http://localhost:3000, talks to http://localhost:8000
+VITE_API_URL=https://api.example.com npm run build
+VITE_DEMO=1 npm run build       # static build with in-browser simulated data
 ```
 
-2. Start the development server:
-```
-npm run start
-```
-
-3. Build for production:
-```
-npm run build
-```
-
-## Technologies Used
-
-- React
-- React Router
-- Axios for API requests
-- TailwindCSS for styling
-- Chart.js for data visualization
-- Gemini AI for irrigation decisions
-
-## Team Members
-
-- Feras Al-Momani (Team Leader) - Backend Development & IoT Integration
-- Rama Al-Momani - Frontend Development & UI/UX Design
-- Tasneem Al-Omari - Hardware Design & Sensor Integration
-- Raghad Al-Lahham - AI Integration & Data Analysis
-
-## Supervising Professor
-
-Dr. Raad Al-Khatib - Associate Professor, Faculty of Engineering 
+`src/api/apiClient.js` wraps every backend call. With `VITE_DEMO=1` it uses `src/api/mockApi.js` instead, a browser copy of the backend's demo simulator and rule engine.

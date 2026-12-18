@@ -1,9 +1,10 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { HashRouter as Router, Routes, Route } from 'react-router-dom';
 import FullLandingPage from './components/landing/FullLandingPage';
 import Dashboard from './components/Dashboard';
 import './index.css';
 
+// HashRouter keeps deep links working on static hosts such as GitHub Pages.
 export default function App() {
   return (
     <Router>
@@ -13,4 +14,4 @@ export default function App() {
       </Routes>
     </Router>
   );
-} 
+}

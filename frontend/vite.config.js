@@ -2,8 +2,9 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'path';
 
-// https://vitejs.dev/config/
+// BASE_PATH lets the same app be served from a sub-path, e.g. /smart-greenhouse-ai/ on GitHub Pages.
 export default defineConfig({
+  base: process.env.BASE_PATH || '/',
   plugins: [react()],
   resolve: {
     alias: {
@@ -11,6 +12,6 @@ export default defineConfig({
     },
   },
   server: {
-    port: 3000
-  }
-}); 
+    port: 3000,
+  },
+});
