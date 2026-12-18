@@ -1,0 +1,44 @@
+# Smart Greenhouse AI
+
+> An IoT greenhouse that reads its soil, air and water tank, asks an AI model whether the plants need water, and runs the pump itself. An ESP8266 sensor node publishes readings over MQTT with TLS, a FastAPI backend stores them (MongoDB or in-memory) and asks Google Gemini for a pump on/off decision with a short explanation, and a React dashboard shows live readings, history and the AI's reasoning. It is a graduation project from the Faculty of Information Technology & Computer Science, Yarmouk University.
+
+- Live dashboard demo: https://ferasalmomani.github.io/smart-greenhouse-ai/#/dashboard (runs in the browser with simulated sensor data, not real hardware)
+- Project page: https://ferasalmomani.github.io/smart-greenhouse-ai/
+- Source code: https://github.com/FerasAlmomani/smart-greenhouse-ai (MIT license)
+- Original repository: https://github.com/ramaalmomanii/Smart-Greenhouse-AI
+- Feras Almomani's portfolio: https://ferasalmomani.github.io/portfolio/
+
+## Features
+
+- Live sensor cards: soil moisture, temperature, air humidity and water-tank level (ml of a 400 ml tank), each with a status label and its change over the last hour.
+- History charts per metric over 1 h, 6 h or 24 h, with pump-run periods shaded on the moisture chart.
+- AI irrigation decisions: each reading is checked against agronomic rules by Google Gemini, which answers "pump on/off" with a reason. Without an API key the same rules run locally.
+- Pump control from the dashboard; a manual command overrides automation for a configurable period.
+- Connection status: live on MQTT, connecting, demo mode or backend unreachable.
+- Dark and light themes and a phone-friendly layout.
+- Demo mode: the whole stack runs with no hardware and no API keys.
+- Firmware: MQTT over TLS, I2C LCD status screen, OTA updates and a fallback HTTP API on the ESP8266.
+
+## Tech stack
+
+- Hardware: NodeMCU ESP8266, capacitive soil-moisture sensor, DHT11, HC-SR04 ultrasonic tank sensor, 5 V relay, 12 V pump, I2C LCD 1602
+- Firmware: C++ with PlatformIO
+- Messaging: MQTT over TLS (HiveMQ Cloud)
+- Backend: Python, FastAPI, MongoDB (optional), Google Gemini
+- Frontend: React, Vite, Tailwind CSS, Chart.js, React Router
+- Deployment: GitHub Actions builds the static demo dashboard to GitHub Pages
+
+## Team
+
+- Rama Almomani: hardware, IoT integration and database (original repository owner)
+- Feras Almomani: team leader, full-stack development and UI/UX (https://ferasalmomani.github.io/portfolio/, https://github.com/FerasAlmomani, https://www.linkedin.com/in/feras-almomani)
+- Tasneem Alomari: frontend development and UI/UX
+- Raghad Allaham: hardware design and sensor integration
+- Supervisor: Dr. Ra'ed M. Al-Khatib, Yarmouk University
+
+## Links
+
+- [Live dashboard demo](https://ferasalmomani.github.io/smart-greenhouse-ai/#/dashboard)
+- [Source code and README](https://github.com/FerasAlmomani/smart-greenhouse-ai)
+- [Demo video](https://github.com/FerasAlmomani/smart-greenhouse-ai/releases/download/v1.0/Smart-Greenhouse-Demo-Video.mp4)
+- [Feras Almomani's portfolio](https://ferasalmomani.github.io/portfolio/)

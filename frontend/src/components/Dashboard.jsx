@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { format, formatDistanceToNowStrict } from 'date-fns';
 import toast, { Toaster } from 'react-hot-toast';
@@ -26,7 +26,10 @@ import {
   getAiDecision,
   triggerAnalysis,
 } from '../api/apiClient';
-import HistoryChart, { METRICS } from './HistoryChart';
+import { METRICS } from './metrics';
+
+// Chart.js loads in its own chunk so the sensor cards can render first.
+const HistoryChart = lazy(() => import('./HistoryChart'));
 
 const TANK_CAPACITY_ML = 400;
 const POLL_MS = 5000;
@@ -449,7 +452,13 @@ export default function Dashboard() {
                   </div>
                 )}
                 <div className="mt-4 h-72">
-                  {history.length ? <HistoryChart rows={history} metric={metric} theme={theme} /> : <Skeleton className="h-full" />}
+                  {history.length ? (
+                    <Suspense fallback={<Skeleton className="h-full" />}>
+                      <HistoryChart rows={history} metric={metric} theme={theme} />
+                    </Suspense>
+                  ) : (
+                    <Skeleton className="h-full" />
+                  )}
                 </div>
               </Card>
 

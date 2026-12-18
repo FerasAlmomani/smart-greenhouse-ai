@@ -4,10 +4,120 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Smart Greenhouse · AI irrigation dashboard</title>
-    <meta name="description" content="IoT smart greenhouse: ESP8266 sensors, MQTT and AI-assisted irrigation. Yarmouk University graduation project." />
-    <link rel="preconnect" href="https://rsms.me/" />
-    <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
+    <title>Smart Greenhouse AI: IoT irrigation with ESP8266, MQTT and Gemini</title>
+    <meta name="description" content="An IoT smart greenhouse that reads soil moisture, temperature, humidity and tank level on an ESP8266, sends them over MQTT to a FastAPI backend, and lets Google Gemini decide when to run the pump. Live React dashboard demo. Yarmouk University graduation project." />
+    <meta name="author" content="Rama Almomani, Feras Almomani, Tasneem Alomari, Raghad Allaham" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://ferasalmomani.github.io/smart-greenhouse-ai/" />
+    <meta name="theme-color" content="#070b14" />
+    <link rel="alternate" type="text/markdown" title="LLM summary" href="https://ferasalmomani.github.io/smart-greenhouse-ai/llms.txt" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Smart Greenhouse AI" />
+    <meta property="og:title" content="Smart Greenhouse AI: irrigation that thinks before it waters" />
+    <meta property="og:description" content="ESP8266 sensors, MQTT over TLS, FastAPI and Google Gemini decide when to water. Try the live dashboard demo with simulated sensors." />
+    <meta property="og:url" content="https://ferasalmomani.github.io/smart-greenhouse-ai/" />
+    <meta property="og:image" content="https://ferasalmomani.github.io/smart-greenhouse-ai/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Smart Greenhouse dashboard with soil moisture, temperature, humidity and water tank cards, a moisture history chart, pump control and an AI recommendation" />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Smart Greenhouse AI: IoT irrigation with ESP8266, MQTT and Gemini" />
+    <meta name="twitter:description" content="An IoT greenhouse that asks an AI model whether the plants need water and runs the pump itself. Yarmouk University graduation project." />
+    <meta name="twitter:image" content="https://ferasalmomani.github.io/smart-greenhouse-ai/og.jpg" />
+    <meta name="twitter:image:alt" content="Smart Greenhouse dashboard screenshot" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "@id": "https://ferasalmomani.github.io/smart-greenhouse-ai/#app",
+            "name": "Smart Greenhouse AI",
+            "description": "An IoT smart-irrigation system. An ESP8266 node reads soil moisture, temperature, humidity and water-tank level and publishes them over MQTT with TLS. A FastAPI backend stores the readings and asks Google Gemini whether to run the pump, and a React dashboard shows live readings, history charts, pump control and the AI's reasoning. The public demo runs in the browser with simulated sensor data.",
+            "url": "https://ferasalmomani.github.io/smart-greenhouse-ai/",
+            "image": "https://ferasalmomani.github.io/smart-greenhouse-ai/og.jpg",
+            "screenshot": "https://ferasalmomani.github.io/smart-greenhouse-ai/og.jpg",
+            "applicationCategory": "UtilitiesApplication",
+            "applicationSubCategory": "IoT irrigation dashboard",
+            "operatingSystem": "Web",
+            "inLanguage": "en",
+            "isAccessibleForFree": true,
+            "featureList": [
+              "Live soil moisture, temperature, humidity and water-tank readings",
+              "History charts over 1, 6 or 24 hours with pump-run periods shaded",
+              "AI irrigation decisions from Google Gemini with a local rule-engine fallback",
+              "Manual pump control that temporarily overrides automation",
+              "MQTT over TLS between the ESP8266 node and the backend",
+              "Dark and light themes and a mobile layout",
+              "Demo mode with simulated sensors and no hardware"
+            ],
+            "author": [
+              { "@id": "https://ferasalmomani.github.io/portfolio/#person" },
+              { "@id": "https://github.com/ramaalmomanii#person" }
+            ],
+            "contributor": [
+              { "@type": "Person", "name": "Tasneem Alomari" },
+              { "@type": "Person", "name": "Raghad Allaham" }
+            ],
+            "sourceOrganization": { "@id": "https://www.yu.edu.jo/#org" },
+            "isBasedOn": { "@id": "https://github.com/FerasAlmomani/smart-greenhouse-ai#code" }
+          },
+          {
+            "@type": "SoftwareSourceCode",
+            "@id": "https://github.com/FerasAlmomani/smart-greenhouse-ai#code",
+            "name": "Smart Greenhouse AI source code",
+            "codeRepository": "https://github.com/FerasAlmomani/smart-greenhouse-ai",
+            "programmingLanguage": ["C++", "Python", "JavaScript"],
+            "runtimePlatform": ["ESP8266 (Arduino / PlatformIO)", "Python (FastAPI)", "Web browser (React)"],
+            "license": "https://opensource.org/licenses/MIT",
+            "author": [
+              { "@id": "https://ferasalmomani.github.io/portfolio/#person" },
+              { "@id": "https://github.com/ramaalmomanii#person" }
+            ],
+            "contributor": [
+              { "@type": "Person", "name": "Tasneem Alomari" },
+              { "@type": "Person", "name": "Raghad Allaham" }
+            ],
+            "isBasedOn": "https://github.com/ramaalmomanii/Smart-Greenhouse-AI",
+            "targetProduct": { "@id": "https://ferasalmomani.github.io/smart-greenhouse-ai/#app" }
+          },
+          {
+            "@type": "Person",
+            "@id": "https://ferasalmomani.github.io/portfolio/#person",
+            "name": "Feras Almomani",
+            "url": "https://ferasalmomani.github.io/portfolio/",
+            "sameAs": ["https://github.com/FerasAlmomani", "https://www.linkedin.com/in/feras-almomani"]
+          },
+          {
+            "@type": "Person",
+            "@id": "https://github.com/ramaalmomanii#person",
+            "name": "Rama Almomani",
+            "sameAs": ["https://github.com/ramaalmomanii"]
+          },
+          {
+            "@type": "CollegeOrUniversity",
+            "@id": "https://www.yu.edu.jo/#org",
+            "name": "Yarmouk University",
+            "url": "https://www.yu.edu.jo/"
+          }
+        ]
+      }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Inter loads without blocking first paint; the system font shows until it arrives. -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" /></noscript>
+    <style>
+      .seo-shell { max-width: 680px; margin: 0 auto; padding: 64px 24px; line-height: 1.6; }
+      .seo-shell h1 { font-size: 32px; line-height: 1.2; font-weight: 600; margin: 0 0 16px; }
+      .seo-shell p { margin: 0 0 12px; }
+      .seo-shell a { color: #34d399; text-decoration: underline; }
+    </style>
     <script>
       try {
         var t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('greenhouse-theme');
@@ -16,7 +126,28 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Static summary for crawlers and no-JS visitors. React replaces it on load. -->
+      <div class="seo-shell">
+        <h1>Smart Greenhouse AI: irrigation that thinks before it waters</h1>
+        <p>
+          An IoT greenhouse that reads its soil, air and water tank, asks an AI model whether the plants need water, and runs
+          the pump itself. An ESP8266 node publishes sensor readings over MQTT with TLS, a FastAPI backend stores them and asks
+          Google Gemini for an irrigation decision, and a React dashboard shows everything live.
+        </p>
+        <p>
+          Graduation project, Faculty of Information Technology &amp; Computer Science, Yarmouk University. Team: Rama Almomani,
+          Feras Almomani, Tasneem Alomari and Raghad Allaham, supervised by Dr. Ra'ed M. Al-Khatib.
+        </p>
+        <p>
+          <a href="#/dashboard">Live dashboard demo</a> ·
+          <a href="https://github.com/FerasAlmomani/smart-greenhouse-ai">Source code on GitHub</a> ·
+          <a href="https://ferasalmomani.github.io/portfolio/">Feras Almomani's portfolio</a> ·
+          <a href="https://ferasalmomani.github.io/smart-greenhouse-ai/llms.txt">llms.txt</a>
+        </p>
+        <noscript><p>The dashboard needs JavaScript to run.</p></noscript>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

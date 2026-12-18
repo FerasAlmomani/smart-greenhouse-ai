@@ -10,7 +10,8 @@ import {
   SparklesIcon,
 } from '@heroicons/react/24/outline';
 
-const photo = (name) => `${import.meta.env.BASE_URL}Photos/${encodeURIComponent(name)}.jpeg`;
+// Team photos are 256x256 WebP crops (shown at up to 112 CSS px, so sharp on 2x screens).
+const photo = (name) => `${import.meta.env.BASE_URL}Photos/${encodeURIComponent(name)}.webp`;
 
 const TEAM = [
   { name: 'Feras Almomani', role: 'Team leader', focus: 'Full-stack development & UI/UX', img: 'Feras Almomani' },
@@ -34,7 +35,10 @@ const Img = ({ name, alt, className }) => (
   <img
     src={photo(name)}
     alt={alt}
+    width={256}
+    height={256}
     loading="lazy"
+    decoding="async"
     className={className}
     onError={(e) => {
       e.currentTarget.onerror = null;
